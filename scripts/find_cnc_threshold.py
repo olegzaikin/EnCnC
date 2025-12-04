@@ -31,23 +31,23 @@ import logging
 import time
 from enum import Enum
 
-version = "1.5.2"
+version = "1.5.3"
 
 # Input options:
 class Options:
 	la_solver = 'march_cu'
-	cdcl_solvers = ['kissat3']
-	sample_size = 1000
+	cdcl_solvers = ['kissat4']
+	sample_size = 100
 	min_cubes = 10000
 	max_cubes = 1000000
 	max_cubes_parallel = 10000000
 	min_refuted_leaves = 1000
-	max_la_time = 86400
+	max_la_time = 3600
 	max_cdcl_time = 5000
-	max_script_time = 864000
-	nstep = 10
-	stop_sat = False
-	stop_time = False
+	max_script_time = 86400
+	nstep = 5
+	stop_sat = True
+	stop_time = True
 	param_file = ''
 	cpu_num = mp.cpu_count()
 	seed = 0
@@ -120,27 +120,25 @@ def print_usage():
 	print('Usage : script cnf-name [options]')
 	print('options :\n' +\
 	'-lasolver=<str>     - (default : march_cu) lookahead solver' + '\n' +\
-	'-cdclsolvers=<str>  - (default : kissat3)  comma-separated CDCL solvers' + '\n' +\
-	'-sample=<int>       - (default : 1000)     random sample size' + '\n' +\
+	'-cdclsolvers=<str>  - (default : kissat4)  comma-separated CDCL solvers' + '\n' +\
+	'-sample=<int>       - (default : 100)      random sample size' + '\n' +\
 	'-minc=<int>         - (default : 10000)    minimal number of cubes' + '\n' +\
 	'-maxc=<int>         - (default : 1000000)  maximal number of cubes' + '\n' +\
-	'-maxcpar=<int>      - (default : 1000000)  maximal number of cubes processed in parallel' + '\n' +\
+	'-maxcpar=<int>      - (default : 10000000) maximal number of cubes processed in parallel' + '\n' +\
 	'-minref=<int>       - (default : 1000)     minimal number of refuted leaves' + '\n' +\
-	'-maxlat=<int>       - (default : 86400)    time limit in seconds for lookahead solver' + '\n' +\
+	'-maxlat=<int>       - (default : 3600)     time limit in seconds for lookahead solver' + '\n' +\
 	'-maxcdclt=<int>     - (default : 5000)     time limit in seconds for CDCL solver' + '\n' +\
-	'-maxt=<int>         - (default : 864000)   script time limit in seconds' + '\n' +\
-	'-nstep=<int>        - (default : 10)       step for decreasing threshold n for lookahead solver' + '\n' +\
+	'-maxt=<int>         - (default : 86400)    script time limit in seconds' + '\n' +\
+	'-nstep=<int>        - (default : 5)        step for decreasing threshold n for lookahead solver' + '\n' +\
 	'-param=<str>        - (default : '')       file with parameters for CDCL solver' + '\n' +\
 	'-cpunum=<int>       - (default : ' + str(mp.cpu_count()) + '        number of used CPU cores' + '\n' +\
-	'-seed=<int>         - (default : time)     seed for pseudorandom generator' + '\n' +\
-	'--stop_time         - (default : False)    stop if CDCL solver is interrupted' + '\n' +\
-	'--stop_sat          - (default : False)    stop if a satisfying assignment is found' + '\n')
+	'-seed=<int>         - (default : 0)        seed for pseudorandom generator' + '\n' +\
+	'--stop_time         - (default : True)     stop if CDCL solver is interrupted' + '\n' +\
+	'--stop_sat          - (default : True)     stop if a satisfying assignment is found' + '\n')
 
 # Kill unuseful processes after script termination:
 def kill_unuseful_processes(la_solver : str):
 	sys_str = 'killall -9 ' + la_solver
-	o = os.popen(sys_str).read()
-	sys_str = 'killall -9 timelimit'
 	o = os.popen(sys_str).read()
 
 # Kill a solver:
@@ -238,7 +236,7 @@ def process_n(n : int, cnf_name : str, op : Options):
 	print('n : %d' % n)
 	start_t = time.time()
 	cubes_name = './cubes_n_' + str(n) + '_' + cnf_name.replace('./','').replace('.cnf','')
-	system_str = 'timelimit -T 1 -t ' + str(int(op.max_la_time)) +  ' ' + op.la_solver + ' ' + cnf_name + \
+	system_str = 'timeout ' + str(int(op.max_la_time)) +  ' ' + op.la_solver + ' ' + cnf_name + \
 	' -n ' + str(n) + ' -o ' + cubes_name
 	out = os.popen(system_str).read()
 	t = time.time() - start_t
@@ -327,7 +325,7 @@ def process_cube_solver(cnf_name : str, n : int, cube : list, cube_index : int, 
 	if '.sh' in solver:
 		sys_str = solver + ' ' + known_cube_cnf_name + ' ' + str(op.max_cdcl_time)
 	else:
-		sys_str = 'timelimit -T 1 -t ' + str(op.max_cdcl_time) + ' ' + solver + \
+		sys_str = 'timeout ' + str(op.max_cdcl_time) + ' ' + solver + \
 			' ' + solver_params + ' ' + known_cube_cnf_name
 	t = time.time()
 	cdcl_log = os.popen(sys_str).read()
