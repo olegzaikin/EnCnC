@@ -27,7 +27,7 @@
 
 #include <omp.h>
 
-std::string version = "0.3.3";
+std::string version = "0.3.4";
 
 #define cube_t std::vector<int> 
 #define time_point_t std::chrono::time_point<std::chrono::system_clock>
@@ -456,7 +456,7 @@ result solve_cube(const cnf c, const std::string postfix,
 	for (auto x : wu.cube) local_cnf_file << x << " 0" << std::endl;
 	local_cnf_file.close();
 
-	std::string system_str = "timelimit -t " + std::to_string(cube_time_lim) +
+	std::string system_str = "./timelimit -t " + std::to_string(cube_time_lim) +
 	                         " -T 1 " + solver_name;
 	if (param_str != "")
 	    system_str += " " + param_str;
