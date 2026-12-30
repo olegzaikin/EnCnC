@@ -31,7 +31,7 @@ import logging
 import time
 from enum import Enum
 
-version = "1.5.3"
+version = "1.5.4"
 
 # Input options:
 class Options:
@@ -46,8 +46,8 @@ class Options:
 	max_cdcl_time = 5000
 	max_script_time = 86400
 	nstep = 5
-	stop_sat = True
-	stop_time = True
+	stop_sat = False
+	stop_time = False
 	param_file = ''
 	cpu_num = mp.cpu_count()
 	seed = 0
