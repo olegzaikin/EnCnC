@@ -31,7 +31,7 @@ import logging
 import time
 from enum import Enum
 
-version = "1.5.4"
+version = "1.5.5"
 
 # Input options:
 class Options:
@@ -146,7 +146,7 @@ def kill_solver(solver : str):
 	# Kill only a binary solver, let a script solver finisn and clean:
 	if '.sh' not in solver:
 	    logging.info("Killing solver " + solver)
-	    sys_str = 'killall -9 ' + solver.replace('./','')
+	    sys_str = 'killall -9 ' + os.path.basename(solver)
 	    o = os.popen(sys_str).read()
 
 # Remove file:
@@ -235,7 +235,7 @@ def get_random_cubes(cubes_name):
 def process_n(n : int, cnf_name : str, op : Options):
 	print('n : %d' % n)
 	start_t = time.time()
-	cubes_name = './cubes_n_' + str(n) + '_' + cnf_name.replace('./','').replace('.cnf','')
+	cubes_name = './cubes_n_' + str(n) + '_' + os.path.basename(cnf_name)
 	system_str = 'timeout ' + str(int(op.max_la_time)) +  ' ' + op.la_solver + ' ' + cnf_name + \
 	' -n ' + str(n) + ' -o ' + cubes_name
 	out = os.popen(system_str).read()
@@ -357,8 +357,7 @@ def collect_cube_solver_result(res):
 		logging.info('*** SAT. Writing satisfying assignment to a file.')
 		elapsed_time = time.time() - start_time
 		logging.info('elapsed_time : ' + str(elapsed_time))
-		sat_name = cnf_name.replace('./','').replace('.cnf','') + '_n' + str(n) + '_' + solver + '_cube_index_' + str(cube_index) 
-		sat_name = sat_name.replace('./','')
+		sat_name = os.path.basename(cnf_name).replace('.cnf','') + '_n' + str(n) + '_' + solver + '_cube_index_' + str(cube_index) 
 		with open('!sat_' + sat_name, 'w') as ofile:
 			ofile.write('*** SAT found\n')
 			ofile.write(cdcl_log)
@@ -387,7 +386,7 @@ if __name__ == '__main__':
 
 	random.seed(op.seed)
 
-	log_name = './log_' + cnf_name.replace('./','').replace('.','')
+	log_name = './log_' + os.path.basename(cnf_name)
 	print('log_name : ' + log_name)
 	logging.basicConfig(filename=log_name, filemode = 'w', level=logging.INFO)
 
@@ -407,9 +406,7 @@ if __name__ == '__main__':
 	logging.info('start n : %d ' % n)
 
 	# Prepare an output file:
-	stat_name = 'stat_' + cnf_name
-	stat_name = stat_name.replace('.','')
-	stat_name = stat_name.replace('/','')
+	stat_name = 'stat_' + os.path.basename(cnf_name)
 	stat_file = open(stat_name,'w')
 	stat_file.write('n cubes refuted-leaves cubing-time\n')
 	stat_file.close()
@@ -458,9 +455,7 @@ if __name__ == '__main__':
 	pool2 = mp.Pool(op.cpu_num)
 
 	# Prepare file for results:
-	sample_name = 'sample_results_' + cnf_name
-	sample_name = sample_name.replace('.','')
-	sample_name = sample_name.replace('/','')
+	sample_name = 'sample_results_' + os.path.basename(cnf_name)
 	sample_name += '.csv'
 	with open(sample_name, 'w') as sample_file:
 		sample_file.write('n cube-index solver time\n')
